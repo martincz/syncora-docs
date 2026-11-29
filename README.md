@@ -4,28 +4,27 @@
 <h1 align="center">Syncora</h1>
 <p align="center">
   <strong>iPhone 删废片，MT Photos 自动进回收站；iPhone 手滑点恢复，MT Photos 自动还原。</strong><br>
-  <sub>基于 Docker 本地部署 · 适配群晖 / 飞牛 fnOS / 威联通 / 极空间等主流 NAS</sub>
-</p>
-<p align="center">
-  <a href="#使用前确认">使用前确认</a> ·
-  <a href="#它是怎么运转的">工作原理</a> ·
-  <a href="#四重安全设计">四重安全设计</a> ·
-  <a href="#快速安装">快速安装</a> ·
-  <a href="#进阶设置与常见问题">常见问题</a> ·
-  <a href="#联系作者">联系作者</a>
+  <sub>Docker 本地部署 · 支持群晖 / 飞牛 fnOS / 威联通 / 极空间等 NAS</sub><br>
+  <sub>
+    <a href="#使用前确认">使用前提</a> ·
+    <a href="#四重安全设计">安全设计</a> ·
+    <a href="#快速安装">快速安装</a> ·
+    <a href="#进阶设置与常见问题">常见问题</a> ·
+    <a href="#联系作者">免费领取激活码</a>
+  </sub>
 </p>
 
 不少相册备份工具都是「**只管上传备份，不管后续清理**」——你在 iPhone 里随手删掉的废片、糊片和临时截图，在 NAS 备份端依然原封不动地堆在那里。
 
 我不放心把私人照片交给第三方网盘，所以在家里 NAS 上用 **MT Photos** 存了一份本地备份，平时在 Windows、Android 或 Linux 上也能随时翻看。如果备份只是存着压箱底倒也无所谓，可一跨设备看相册，满眼都是早就在手机上删掉的废片——要么忍着，要么还得手动再清一遍。
 
-所以我写了 **Syncora**，把这件事交给后台自动处理。
+所以我写了 **Syncora**，把这件事交给后台自动处理——免费分享给同样在用 iPhone + MT Photos 的朋友。
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/dashboard-dark.png">
     <source media="(prefers-color-scheme: light)" srcset="assets/dashboard-light.png">
-    <img src="assets/dashboard-light.png" width="100%" alt="Syncora 网页管理面板预览">
+    <img src="assets/dashboard-light.png" width="700" alt="Syncora 网页管理面板预览">
   </picture>
 </p>
 
@@ -36,7 +35,7 @@
 - **iPhone 已开启「iCloud 照片」**：Syncora 通过核对 iCloud「最近删除」中的变动来触发清理。如果你平时关闭了 iCloud 照片、仅用 MT Photos App 单向备份手机本地相册，本工具无法识别你的删片操作。
 - **已运行 MT Photos 并备份同一台 iPhone**：需能进入 MT Photos 网页端创建 API 密钥，并挂载存放手机备份照片的本地文件夹。
 - **支持 Docker 的运行环境**：镜像同时提供 `linux/amd64`（群晖 / 飞牛 fnOS / 威联通 / 极空间 / Linux）与 `linux/arm64`（ARM NAS / 树莓派 / Apple Silicon）。
-- **设备激活说明（免费）**：Syncora 按单台设备机器码激活，**关注作者社交账号并私信发送机器码即可免费领取激活码**（入口见[联系作者](#联系作者)）；部署后在激活前也可先完成 Apple 登录与 MT Photos 连接测试。
+- **设备激活说明（免费）**：Syncora 按单台设备机器码激活，[关注作者社交账号](#联系作者)并私信发送机器码即可**免费领取激活码**；部署后在激活前也可先完成 Apple 登录与 MT Photos 连接测试。
 
 ## 它是怎么运转的
 
@@ -46,7 +45,7 @@
 
 ## 四重安全设计
 
-相册是最珍贵的私人数据，Syncora 从设计上把**「操作可逆、不动原片」**作为底线：
+相册是最珍贵的私人数据，Syncora 从设计上把「**操作可逆、不动原片**」作为底线：
 
 1. **只进回收站，不执行永久删除**：程序仅支持「移入 MT Photos 回收站」和「从回收站还原」，底层**没有**清空回收站或彻底删除文件的功能；是否彻底清空，完全由你在 MT Photos 中掌控。
 2. **本地原片目录强制只读**：你的照片文件夹以只读（`:ro`）方式挂载进容器，Syncora 在系统权限层面连修改或删除硬盘上原始照片文件的权限都没有。
